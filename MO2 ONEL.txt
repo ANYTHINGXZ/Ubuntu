@@ -1,0 +1,84 @@
+# ==========================================
+# LABORATORIOS MÓDULO II
+# ==========================================
+
+# ----------------------
+# Práctica 1: Gestión de paquetes y repositorios
+# ----------------------
+
+# 1. Actualizar repositorios y sistema, listar repos en uso
+sudo apt update
+sudo apt upgrade -y
+ls /etc/apt/sources.list.d/
+cat /etc/apt/sources.list
+
+# 2. Buscar herramienta "bashtop" en el caché de repositorios
+apt search bashtop
+apt-cache policy bashtop
+
+# 3. Instalar Bashtop (agregar repositorio si es necesario)
+sudo add-apt-repository ppa:bashtop-monitor/bashtop -y
+sudo apt update
+sudo apt install bashtop -y
+
+# 4. Desinstalar bashtop eliminando archivos de configuración
+sudo apt purge bashtop -y
+
+# 5. Eliminar dependencias que ya no se usan
+sudo apt autoremove -y
+
+# ----------------------
+# Práctica 2: Tareas programadas (cron y at)
+# ----------------------
+
+# 1. Cron: actualizar sistema todas las tardes a las 23:00 (11 p.m.)
+sudo crontab -e
+# Dentro del editor agregar la línea:
+# 0 23 * * * apt update && apt upgrade -y
+
+# 2. Cron: reiniciar máquina todos los domingos a las 3:00 a.m.
+# En el mismo crontab de root agregar:
+# 0 3 * * 0 /sbin/shutdown -r now
+
+# 3. Tarea con "at" para eliminar /tmp dentro de 1 minuto
+sudo apt install at -y
+# Mostrar contenido actual de /tmp
+ls /tmp
+# Programar eliminación dentro de 1 minuto
+echo "rm -rf /tmp/*" | at now + 1 minute
+# Esperar 1 minuto y volver a mostrar /tmp (opcional)
+sleep 65
+ls /tmp
+
+# ----------------------
+# Práctica 3: Gestión de discos y montaje
+# ----------------------
+
+# 1. Crear disco de 20GB en VirtualBox (manual desde interfaz gráfica)
+#    Luego dentro de la VM detectar el nuevo disco
+sudo fdisk -l          # Identificar nuevo disco (ej: /dev/sdb)
+
+# 2. Formatear como ext4 (suponiendo /dev/sdb)
+sudo fdisk /dev/sdb    # Crear partición: n, p, 1, Enter, Enter, w
+sudo mkfs.ext4 /dev/sdb1
+
+# Crear carpeta en el escritorio y montar
+mkdir ~/Desktop/midisk
+sudo mount /dev/sdb1 ~/Desktop/midisk
+
+# 3. Crear directorio y archivo AdrianAlcantara.txt
+cd ~/Desktop/midisk
+mkdir pruebas
+cd pruebas
+sudo touch AdrianAlcantara.txt
+echo "Adrian Alcantara - Matrícula" | sudo tee AdrianAlcantara.txt
+# O usando nano: sudo nano AdrianAlcantara.txt
+
+# 4. Desmontar y montar en /mnt
+cd ~
+sudo umount ~/Desktop/midisk
+sudo mount /dev/sdb1 /mnt
+
+# 5. Verificar que el archivo continúa en /mnt
+ls /mnt/pruebas/
+cat /mnt/pruebas/AdrianAlcantara.txt
